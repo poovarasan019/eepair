@@ -9,7 +9,9 @@ namespace GistsApi.Controllers;
 /// Exposes public GitHub Gists for a requested username.
 /// </summary>
 [ApiController]
-public sealed partial class GistsController(IGitHubGistService gistService) : ControllerBase
+public sealed partial class GistsController(
+    IGitHubGistService gistService,
+    ILogger<GistsController> logger) : ControllerBase
 {
     private const int DefaultPage = 1;
     private const int DefaultPerPage = 30;
@@ -31,8 +33,11 @@ public sealed partial class GistsController(IGitHubGistService gistService) : Co
         [FromQuery(Name = "per_page")] int perPage = DefaultPerPage,
         CancellationToken cancellationToken = default)
     {
+        logger.LogDebug("Handling GET /{User} (page={Page}, per_page={PerPage}).", user, page, perPage);
+
         if (!GitHubUsernameRegex().IsMatch(user))
         {
+            logger.LogDebug("Rejected invalid GitHub username {User}.", user);
             return BadRequest(new ApiErrorResponse(
                 "Invalid GitHub username.",
                 StatusCodes.Status400BadRequest,
@@ -41,6 +46,7 @@ public sealed partial class GistsController(IGitHubGistService gistService) : Co
 
         if (page < 1)
         {
+            logger.LogDebug("Rejected invalid page={Page} for user {User}.", page, user);
             return BadRequest(new ApiErrorResponse(
                 "Invalid pagination parameter.",
                 StatusCodes.Status400BadRequest,
@@ -49,6 +55,7 @@ public sealed partial class GistsController(IGitHubGistService gistService) : Co
 
         if (perPage is < 1 or > MaxPerPage)
         {
+            logger.LogDebug("Rejected invalid per_page={PerPage} for user {User}.", perPage, user);
             return BadRequest(new ApiErrorResponse(
                 "Invalid pagination parameter.",
                 StatusCodes.Status400BadRequest,

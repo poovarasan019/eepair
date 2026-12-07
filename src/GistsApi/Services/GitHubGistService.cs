@@ -22,7 +22,15 @@ public sealed class GitHubGistService(
 
         try
         {
+            logger.LogDebug("Calling GitHub API endpoint {RelativeUri}.", relativeUri);
             using var response = await httpClient.GetAsync(relativeUri, cancellationToken);
+
+            if (response.Headers.TryGetValues("X-RateLimit-Remaining", out var remainingValues))
+            {
+                logger.LogDebug(
+                    "GitHub rate limit remaining: {RateLimitRemaining}.",
+                    remainingValues.FirstOrDefault());
+            }
 
             if (response.StatusCode == HttpStatusCode.NotFound)
             {

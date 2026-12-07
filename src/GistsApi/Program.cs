@@ -5,26 +5,31 @@ using Microsoft.Extensions.Options;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.Configure<GitHubOptions>(options =>
-{
-    builder.Configuration.GetSection(GitHubOptions.SectionName).Bind(options);
-
-    if (Environment.GetEnvironmentVariable("GITHUB_API_BASE_URL") is { Length: > 0 } baseUrl)
+builder.Services.AddOptions<GitHubOptions>()
+    .Configure(options =>
     {
-        options.BaseUrl = baseUrl;
-    }
+        builder.Configuration.GetSection(GitHubOptions.SectionName).Bind(options);
 
-    if (Environment.GetEnvironmentVariable("GITHUB_TOKEN") is { Length: > 0 } token)
-    {
-        options.Token = token;
-    }
+        if (Environment.GetEnvironmentVariable("GITHUB_API_BASE_URL") is { Length: > 0 } baseUrl)
+        {
+            options.BaseUrl = baseUrl;
+        }
 
-    if (int.TryParse(Environment.GetEnvironmentVariable("GITHUB_TIMEOUT_SECONDS"), out var timeoutSeconds) &&
-        timeoutSeconds > 0)
-    {
-        options.TimeoutSeconds = timeoutSeconds;
-    }
-});
+        if (Environment.GetEnvironmentVariable("GITHUB_TOKEN") is { Length: > 0 } token)
+        {
+            options.Token = token;
+        }
+
+        if (int.TryParse(Environment.GetEnvironmentVariable("GITHUB_TIMEOUT_SECONDS"), out var timeoutSeconds) &&
+            timeoutSeconds > 0)
+        {
+            options.TimeoutSeconds = timeoutSeconds;
+        }
+    })
+    .Validate(
+        options => Uri.TryCreate(options.BaseUrl, UriKind.Absolute, out _) && options.TimeoutSeconds > 0,
+        "GitHub:BaseUrl must be a valid absolute URI and GitHub:TimeoutSeconds must be positive.")
+    .ValidateOnStart();
 
 builder.Services.AddHttpClient<IGitHubGistService, GitHubGistService>((serviceProvider, client) =>
 {
@@ -51,6 +56,14 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
+
+var gitHubOptions = app.Services.GetRequiredService<IOptions<GitHubOptions>>().Value;
+app.Logger.LogInformation(
+    "Starting GistsApi in {Environment} environment (GitHubBaseUrl={BaseUrl}, TimeoutSeconds={TimeoutSeconds}, TokenConfigured={TokenConfigured}).",
+    app.Environment.EnvironmentName,
+    gitHubOptions.BaseUrl,
+    gitHubOptions.TimeoutSeconds,
+    !string.IsNullOrWhiteSpace(gitHubOptions.Token));
 
 if (app.Environment.IsDevelopment())
 {
