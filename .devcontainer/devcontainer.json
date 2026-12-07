@@ -4,20 +4,11 @@
   "remoteUser": "vscode",
   "features": {},
   "forwardPorts": [
-    5000,
     5001,
     8080,
     8081
   ],
   "portsAttributes": {
-    "5000": {
-      "label": "HTTP",
-      "onAutoForward": "notify"
-    },
-    "5001": {
-      "label": "HTTPS",
-      "onAutoForward": "notify"
-    },
     "8080": {
       "label": "HTTP (Container)",
       "onAutoForward": "notify"
@@ -27,7 +18,7 @@
       "onAutoForward": "notify"
     }
   },
-  "postCreateCommand": "dotnet --info",
+  "postCreateCommand": "dotnet --info && dotnet restore",
   "customizations": {
     "vscode": {
       "extensions": [
@@ -35,7 +26,7 @@
         "ms-dotnettools.csharp"
       ],
       "settings": {
-        "dotnet.defaultSolution": "disable",
+        "dotnet.defaultSolution": "GistsApi.slnx",
         "omnisharp.enableRoslynAnalyzers": true,
         "editor.formatOnSave": true
       }
