@@ -1,0 +1,44 @@
+{
+  "name": ".NET 10 API",
+  "image": "mcr.microsoft.com/devcontainers/dotnet:10.0",
+  "remoteUser": "vscode",
+  "features": {},
+  "forwardPorts": [
+    5000,
+    5001,
+    8080,
+    8081
+  ],
+  "portsAttributes": {
+    "5000": {
+      "label": "HTTP",
+      "onAutoForward": "notify"
+    },
+    "5001": {
+      "label": "HTTPS",
+      "onAutoForward": "notify"
+    },
+    "8080": {
+      "label": "HTTP (Container)",
+      "onAutoForward": "notify"
+    },
+    "8081": {
+      "label": "HTTPS (Container)",
+      "onAutoForward": "notify"
+    }
+  },
+  "postCreateCommand": "dotnet --info",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-dotnettools.csdevkit",
+        "ms-dotnettools.csharp"
+      ],
+      "settings": {
+        "dotnet.defaultSolution": "disable",
+        "omnisharp.enableRoslynAnalyzers": true,
+        "editor.formatOnSave": true
+      }
+    }
+  }
+}
