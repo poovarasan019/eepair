@@ -1,6 +1,13 @@
 **/bin/
 **/obj/
+**/.DS_Store
+.devcontainer/
 .git/
+.gitignore
 .vs/
 .vscode/
+*.md
+*.slnx
+*.suo
+*.user
 tests/

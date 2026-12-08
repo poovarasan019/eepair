@@ -32,7 +32,7 @@ This repository includes `.devcontainer/devcontainer.json` configured with the `
    ```
 3. Run the API locally on port `8080`:
    ```bash
-   ASPNETCORE_URLS=http://+:8080 dotnet run --project src/GistsApi
+   dotnet run --project src/GistsApi
    ```
 4. Query the API:
    ```bash
